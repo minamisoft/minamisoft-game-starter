@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rainy Night at Café Hoshino</title>
+  <meta name="description" content="A cozy rainy-evening interactive visual novel powered by OpenRouter on Minami Soft Games.">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div id="app" class="vn-shell">
+    <!-- Atmospheric rainy cafe backdrop (pure CSS + SVG, zero external assets) -->
+    <div class="vn-backdrop" aria-hidden="true">
+      <div class="window-frame">
+        <div class="city-bokeh bokeh-1"></div>
+        <div class="city-bokeh bokeh-2"></div>
+        <div class="city-bokeh bokeh-3"></div>
+        <div class="city-bokeh bokeh-4"></div>
+        <div class="rain-layer"></div>
+        <div class="window-mullion-v"></div>
+        <div class="window-mullion-h"></div>
+      </div>
+      <div class="pendant-lamp">
+        <div class="lamp-cord"></div>
+        <div class="lamp-shade"></div>
+        <div class="lamp-glow"></div>
+      </div>
+      <div class="counter-ledge"></div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-brand">
+        <span class="hud-title">Café Hoshino</span>
+        <span id="mode-badge" class="mode-badge" title="Runtime connection mode">Offline Preview</span>
+      </div>
+      <nav class="hud-actions" aria-label="Game controls">
+        <button id="btn-log" class="hud-btn" type="button" title="Conversation backlog (L)">Log</button>
+        <button id="btn-saves" class="hud-btn" type="button" title="Save or load progress">Save / Load</button>
+        <button id="btn-reset" class="hud-btn" type="button" title="Start a new evening">New</button>
+      </nav>
+    </header>
+
+    <!-- Hosted no-key info strip (shown only on minamisoft.com when player has no saved account key) -->
+    <div id="hosted-notice" class="hosted-notice" role="status" hidden>
+      Playing in scripted preview mode. Connect OpenRouter in your Minami Soft account settings for live AI replies.
+    </div>
+
+    <!-- Character stage -->
+    <main class="vn-stage">
+      <figure id="portrait-wrap" class="portrait-wrap" data-expression="neutral">
+        <!-- Original vector portrait: Sora Hoshino (all-ages, cozy cafe cardigan & apron) -->
+        <svg class="portrait-svg" viewBox="0 0 360 440" role="img" aria-label="Sora Hoshino portrait">
+          <defs>
+            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b3148"/>
+              <stop offset="100%" stop-color="#191d2e"/>
+            </linearGradient>
+            <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fce5d4"/>
+              <stop offset="100%" stop-color="#f3cdb4"/>
+            </linearGradient>
+            <linearGradient id="cardiganGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f1e4d0"/>
+              <stop offset="100%" stop-color="#d7c2a3"/>
+            </linearGradient>
+            <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2d415c"/>
+              <stop offset="100%" stop-color="#1d2b40"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Back hair silhouette -->
+          <path d="M100 135 C92 200, 96 270, 114 318 L246 318 C264 270, 268 200, 260 135 C254 68, 226 42, 180 42 C134 42, 106 68, 100 135 Z" fill="url(#hairGrad)"/>
+
+          <!-- Shoulders & cozy cream cardigan -->
+          <path d="M74 440 C78 358, 104 302, 146 286 L214 286 C256 302, 282 358, 286 440 Z" fill="url(#cardiganGrad)"/>
+          <!-- Collar blouse -->
+          <path d="M148 286 L180 326 L212 286 Z" fill="#fffaf3"/>
+          <!-- Cafe apron & straps -->
+          <path d="M126 302 L140 296 L146 344 L214 344 L220 296 L234 302 L242 440 L118 440 Z" fill="url(#apronGrad)"/>
+          <path d="M142 364 L218 364" stroke="#476287" stroke-width="2" stroke-linecap="round"/>
+          <!-- Tiny star pin on apron -->
+          <polygon points="210,334 212.5,339.5 218.5,340 214,344 215.5,350 210,347 204.5,350 206,344 201.5,340 207.5,339.5" fill="#f5c07a"/>
+
+          <!-- Neck -->
+          <path d="M162 246 L162 292 C162 302, 198 302, 198 292 L198 246 Z" fill="url(#skinGrad)"/>
+          <path d="M162 254 C172 266, 188 266, 198 254 L198 246 L162 246 Z" fill="#ddb49a" opacity="0.5"/>
+
+          <!-- Ears -->
+          <ellipse cx="117" cy="176" rx="10" ry="15" fill="#f3cdb4"/>
+          <ellipse cx="243" cy="176" rx="10" ry="15" fill="#f3cdb4"/>
+
+          <!-- Head / face shape -->
+          <path d="M118 144 C118 96, 146 74, 180 74 C214 74, 242 96, 242 144 C242 198, 224 246, 180 256 C136 246, 118 198, 118 144 Z" fill="url(#skinGrad)"/>
+
+          <!-- Soft cheek blush (intensity driven by expression CSS) -->
+          <g class="face-blush">
+            <ellipse cx="142" cy="198" rx="16" ry="8" fill="#ea8a8a"/>
+            <ellipse cx="218" cy="198" rx="16" ry="8" fill="#ea8a8a"/>
+          </g>
+
+          <!-- Subtle nose -->
+          <path d="M180 184 L177 195 L182 196" fill="none" stroke="#c8967c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- EXPRESSION: NEUTRAL -->
+          <g class="expr expr-neutral">
+            <path d="M137 154 Q152 148 166 154" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M194 154 Q208 148 223 154" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="152" cy="173" rx="11" ry="12" fill="#23293d"/>
+            <ellipse cx="208" cy="173" rx="11" ry="12" fill="#23293d"/>
+            <ellipse cx="152" cy="176" rx="7" ry="7" fill="#4f6c9a"/>
+            <ellipse cx="208" cy="176" rx="7" ry="7" fill="#4f6c9a"/>
+            <circle cx="148" cy="169" r="3.4" fill="#ffffff"/>
+            <circle cx="204" cy="169" r="3.4" fill="#ffffff"/>
+            <circle cx="156" cy="179" r="1.6" fill="#ffffff" opacity="0.8"/>
+            <circle cx="212" cy="179" r="1.6" fill="#ffffff" opacity="0.8"/>
+            <path d="M170 218 Q180 223 190 218" fill="none" stroke="#9e5a54" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- EXPRESSION: SMILE -->
+          <g class="expr expr-smile">
+            <path d="M136 151 Q152 144 166 151" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M194 151 Q208 144 224 151" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M139 175 Q152 161 165 175" fill="none" stroke="#23293d" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M195 175 Q208 161 221 175" fill="none" stroke="#23293d" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M166 214 Q180 230 194 214" fill="#d97b74" stroke="#9e5a54" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- EXPRESSION: SURPRISED -->
+          <g class="expr expr-surprised">
+            <path d="M137 146 Q152 138 166 146" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M194 146 Q208 138 223 146" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="152" cy="172" rx="12" ry="14" fill="#23293d"/>
+            <ellipse cx="208" cy="172" rx="12" ry="14" fill="#23293d"/>
+            <ellipse cx="152" cy="174" rx="7.5" ry="8.5" fill="#5e82ba"/>
+            <ellipse cx="208" cy="174" rx="7.5" ry="8.5" fill="#5e82ba"/>
+            <circle cx="147" cy="167" r="4" fill="#ffffff"/>
+            <circle cx="203" cy="167" r="4" fill="#ffffff"/>
+            <ellipse cx="180" cy="220" rx="7" ry="8.5" fill="#c96e68" stroke="#9e5a54" stroke-width="2.2"/>
+          </g>
+
+          <!-- EXPRESSION: THOUGHTFUL -->
+          <g class="expr expr-thoughtful">
+            <path d="M137 156 Q152 152 166 156" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M194 152 Q208 147 223 153" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="152" cy="174" rx="10.5" ry="10.5" fill="#23293d"/>
+            <ellipse cx="208" cy="174" rx="10.5" ry="10.5" fill="#23293d"/>
+            <ellipse cx="155" cy="175" rx="6.5" ry="6.5" fill="#4f6c9a"/>
+            <ellipse cx="211" cy="175" rx="6.5" ry="6.5" fill="#4f6c9a"/>
+            <circle cx="151" cy="170" r="3" fill="#ffffff"/>
+            <circle cx="207" cy="170" r="3" fill="#ffffff"/>
+            <path d="M172 219 Q181 217 189 220" fill="none" stroke="#9e5a54" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- EXPRESSION: SHY -->
+          <g class="expr expr-shy">
+            <path d="M138 156 Q152 150 166 158" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M194 158 Q208 150 222 156" fill="none" stroke="#24293d" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="152" cy="175" rx="10.5" ry="11" fill="#23293d"/>
+            <ellipse cx="208" cy="175" rx="10.5" ry="11" fill="#23293d"/>
+            <ellipse cx="149" cy="177" rx="6.5" ry="6.5" fill="#5b7eb3"/>
+            <ellipse cx="205" cy="177" rx="6.5" ry="6.5" fill="#5b7eb3"/>
+            <circle cx="147" cy="171" r="3.2" fill="#ffffff"/>
+            <circle cx="203" cy="171" r="3.2" fill="#ffffff"/>
+            <path d="M171 218 Q180 224 189 217" fill="none" stroke="#9e5a54" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <!-- Front bangs & side framing hair -->
+          <path d="M110 144 C112 90, 140 58, 180 58 C220 58, 248 90, 250 144 C244 126, 234 114, 224 106 C220 122, 212 134, 200 138 C202 122, 196 108, 186 100 C180 118, 170 134, 156 140 C158 122, 154 110, 146 102 C136 116, 126 130, 110 144 Z" fill="url(#hairGrad)"/>
+          <path d="M112 136 C106 184, 110 242, 124 278 C118 242, 118 192, 124 148 Z" fill="#22273a"/>
+          <path d="M248 136 C254 184, 250 242, 236 278 C242 242, 242 192, 236 148 Z" fill="#22273a"/>
+          <!-- Hair highlight -->
+          <path d="M136 92 Q180 78 224 92" fill="none" stroke="#536089" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+          <!-- Small brass hairclip -->
+          <rect x="220" y="114" width="16" height="4.5" rx="2.2" transform="rotate(20 228 116)" fill="#f5c07a"/>
+        </svg>
+      </figure>
+    </main>
+
+    <!-- ADV Dialogue & Input Panel -->
+    <section class="adv-panel" aria-label="Story dialogue">
+      <div class="adv-meta">
+        <div class="speaker-row">
+          <span id="speaker-name" class="speaker-name">Sora Hoshino</span>
+          <span id="expr-tag" class="expr-tag">smile</span>
+        </div>
+        <span id="turn-counter" class="turn-counter">Turn 0</span>
+      </div>
+
+      <div id="dialogue-box" class="dialogue-box" role="button" tabindex="0" aria-label="Advance text">
+        <p id="narration-line" class="narration-line"></p>
+        <p id="dialogue-line" class="dialogue-line"></p>
+      </div>
+
+      <div id="choices-row" class="choices-row" aria-label="Suggested choices"></div>
+
+      <form id="input-form" class="input-form" autocomplete="off">
+        <label class="sr-only" for="player-input">Type your reply</label>
+        <input id="player-input" class="player-input" type="text" maxlength="400" placeholder="Say something or describe your action...">
+        <button id="btn-send" class="send-btn" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- Backlog Modal -->
+    <div id="modal-log" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-title" hidden>
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h2 id="log-title">Backlog</h2>
+          <button class="modal-close" type="button" data-close="modal-log" aria-label="Close">×</button>
+        </div>
+        <div id="log-list" class="log-list"></div>
+      </div>
+    </div>
+
+    <!-- Save / Load Modal -->
+    <div id="modal-saves" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saves-title" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="saves-title">Save &amp; Load</h2>
+          <button class="modal-close" type="button" data-close="modal-saves" aria-label="Close">×</button>
+        </div>
+        <p class="modal-note">Saves are stored in <code>localStorage</code> and sync automatically with My Game Space when played on Minami Soft Games.</p>
+        <div id="save-slots" class="save-slots"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

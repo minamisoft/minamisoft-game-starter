@@ -1,0 +1,21 @@
+{
+  "work": "",
+  "path": ".",
+  "title": "Starlight Drift",
+  "description": "Pilot a nimble starship through an endless asteroid field. Collect glowing star shards to build your combo multiplier, unleash a Shield Pulse when cornered, and chase a new high score.",
+  "cover": "cover.jpg",
+  "category": "arcade",
+  "tags": [
+    "action",
+    "arcade",
+    "space",
+    "2d",
+    "endless",
+    "highscore",
+    "singleplayer"
+  ],
+  "visibility": "public",
+  "access": "free",
+  "price": 0,
+  "language": "en"
+}

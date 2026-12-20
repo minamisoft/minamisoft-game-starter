@@ -1,0 +1,18 @@
+{
+  "work": "",
+  "path": ".",
+  "title": "Rainy Night at Café Hoshino",
+  "description": "Step out of the evening downpour into a quiet neighborhood café kept open past closing time. Talk freely with Sora Hoshino—pick a choice or type your own words—in a cozy interactive visual novel powered by OpenRouter.",
+  "cover": "cover.jpg",
+  "category": "online",
+  "tags": [
+    "romance",
+    "slice",
+    "wholesome",
+    "healing"
+  ],
+  "visibility": "public",
+  "access": "free",
+  "price": 0,
+  "language": "en"
+}

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Starlight Drift</title>
+  <meta name="description" content="An endless HTML5 Canvas space-dodger and star-shard collector pre-wired with Minami Soft Games ads.">
+  <style>
+    :root {
+      --bg: #070b16;
+      --panel: rgba(12, 18, 36, 0.9);
+      --border: rgba(114, 214, 255, 0.3);
+      --ink: #eef5ff;
+      --muted: #9eb0cf;
+      --cyan: #5ce1ff;
+      --gold: #ffd166;
+      --coral: #ff6b6b;
+      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #111b36 0%, #070b16 75%);
+    }
+
+    canvas#game {
+      display: block;
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
+      background: #080d1c;
+      border-radius: 6px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+    }
+
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1240px, calc(100vw - 24px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .hud-stats, .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(9, 15, 30, 0.78);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
+    }
+
+    .pill-gold { color: var(--gold); border-color: rgba(255, 209, 102, 0.4); }
+    .pill-cyan { color: var(--cyan); }
+
+    .pulse-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .pulse-bar {
+      width: 72px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .pulse-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4cc9f0, #ffd166);
+      transition: width 0.15s ease;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 15, 30, 0.8);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 9, 20, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .card {
+      width: min(440px, 100%);
+      padding: 26px 24px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    h1, h2 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 0 20px;
+    }
+
+    .score-box {
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .score-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .score-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .score-value.is-gold { color: var(--gold); }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary, .btn-reward {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4cc9f0, #3a86ff);
+      color: #061021;
+    }
+
+    .btn-reward {
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #1f1407;
+    }
+
+    .btn-primary:hover:not(:disabled),
+    .btn-reward:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled,
+    .btn-reward:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .controls-hint {
+      margin: 14px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+  </style>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="game" width="1280" height="720" aria-label="Starlight Drift arcade game"></canvas>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-stats">
+        <div class="pill">Score <span id="hud-score">0</span></div>
+        <div class="pill pill-gold">Combo <span id="hud-combo">x1</span></div>
+        <div class="pill">Best <span id="hud-best">0</span></div>
+        <div class="pill pill-cyan">Wave <span id="hud-wave">1</span></div>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-pulse" class="pill pulse-meter" type="button" title="Trigger Shield Pulse when charged (Space)">
+          <span>Pulse</span>
+          <span class="pulse-bar"><span id="pulse-fill" class="pulse-fill"></span></span>
+        </button>
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause (P)">Pause</button>
+        <button id="btn-mute" class="hud-btn" type="button" title="Toggle sound (M)">Sound: On</button>
+      </div>
+    </div>
+
+    <!-- Title Overlay -->
+    <div id="overlay-title" class="overlay">
+      <div class="card">
+        <p class="eyebrow">Arcade Starter</p>
+        <h1>Starlight Drift</h1>
+        <p class="subtitle">
+          Weave through drifting meteors, collect glowing star shards to multiply your score,
+          and trigger a Shield Pulse whenever your meter hits 100%.
+        </p>
+        <div class="btn-stack">
+          <button id="btn-start" class="btn-primary" type="button">Launch Ship</button>
+        </div>
+        <p class="controls-hint">
+          Move: Arrow Keys / WASD / Mouse / Touch drag<br>
+          Shield Pulse: Space / Shift / Pulse button &nbsp;·&nbsp; Pause: P
+        </p>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="overlay-pause" class="overlay" hidden>
+      <div class="card">
+        <p class="eyebrow">Paused</p>
+        <h2>Systems Holding</h2>
+        <div class="btn-stack">
+          <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="overlay-over" class="overlay" hidden>
+      <div class="card">
+        <p class="eyebrow">Run Complete</p>
+        <h2>Hull Breached</h2>
+        <div class="score-grid">
+          <div class="score-box">
+            <div class="score-label">Score</div>
+            <div id="over-score" class="score-value">0</div>
+          </div>
+          <div class="score-box">
+            <div class="score-label">Best</div>
+            <div id="over-best" class="score-value is-gold">0</div>
+          </div>
+          <div class="score-box">
+            <div class="score-label">Wave</div>
+            <div id="over-wave" class="score-value">1</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button id="btn-revive" class="btn-reward" type="button" hidden>Revive with Shield (Watch Ad)</button>
+          <button id="btn-retry" class="btn-primary" type="button">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
