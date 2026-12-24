@@ -6,15 +6,16 @@ Copy and paste these prompts into **Claude Code**, **Codex**, **Cursor**, or **A
 
 ## 1. Deploy Any Template to Minami Soft Games
 
-This is the official `minamisoft` CLI deployment workflow:
+This is the One-Prompt Deploy prompt of Minami Soft Games, the same text as on [minamisoft.com/creators/](https://minamisoft.com/creators/#deploy) and in the Creator Studio's "Upload with AI":
 
 ```text
 Deploy this game to Minami Soft Games (https://minamisoft.com) with the minamisoft CLI.
 
 1. Install: `npm install -g minamisoft` (Node.js 18 or later).
 2. Authenticate: `minamisoft whoami`. If not logged in, run `minamisoft login` and wait for me to click Allow in the browser.
-3. Verify: run `minamisoft deploy --dry-run --json` and check that all assets, metadata, and `cover.jpg` (1280x720 JPEG, <= 600 KB) validate cleanly.
-4. Deploy: run `minamisoft deploy --json`. Return the "url"; on error, show the "message" and stop.
+3. Configure: if minamisoft.json is missing, run `minamisoft init`. Set "title", "description" (what the game is and how to play it) and "path" (the build output directory with index.html; build first if needed).
+4. Cover: set "cover" (JPEG, 1280×720, max 600 KB; a list of up to 6 is shown in turn on hover) and "preview" (a gameplay clip played on hover without sound: MP4 or WebM, up to 12 seconds, 15 MB and 1920×1080). If the project has none, make them: run the game in a headless browser at 1280×720, play it, and save a screenshot of gameplay and about 8 seconds of play as the clip. Keep capture tools out of the folder you upload. If you cannot make them, continue without.
+5. Deploy: `minamisoft deploy --json`. Return the "url" and, to put the game on another site, the "embedHtml" code; on error, show the "message" and stop.
 ```
 
 ---
